@@ -37,18 +37,27 @@ AWS/Databricks環境をベースに、インフラのコード化（IaC）から
 ┌────────────────────────────────────────────────────────┐
 │  Databricks Unity Catalog / AWS Cloud                  │
 │                                                        │
-│  1. Bronze Layer (raw_data) - 不変の生データマスタ   │
+│  1. Bronze Layer (raw_data) - 不変の生データマスタ       │
 │        │                                               │
-│        ▼ (SQLによる型定義・TRIMクレンジング処理)        │
-│  2. Silver Layer (cleaned_data) - 信頼できるデータ        │
+│        ▼ (SQLによる型定義・TRIMクレンジング処理)          │
+│  2. Silver Layer (cleaned_data) - 信頼できるデータ       │
 │        │                                               │
-│        ▼ (モデリング: Fact / Dimensionへの整形)       │
-│  3. Gold Layer (ec_sales_analytics) - 分析用マート     │
+│        ▼ (モデリング: Fact / Dimensionへの整形)          │
+│  3. Gold Layer (ec_sales_analytics) - 分析用マート      │
 └────────────────────────────────────────────────────────┘
         │
         ▼ (Power BI 公式ネイティブコネクタ経由 / Importモード)
 [ Power BI Desktop ] ➔ スター・スキーマ結合 ➔ レポート描画
 ```
+
+## ✅ 実行結果（Lakeflow Jobs）
+![Databricks ジョブ成功結果](./images/ec_sales_job_success.png)
+
+## 🪣 コスト・リージョン設定メモ
+
+* **S3 リージョンは `us-east-2`（米国・オハイオ）に合わせる。**
+* 東京リージョン（`ap-northeast-1`）にバケットを作ると、オハイオ上で動く Databricks Free Edition との通信がリージョン間転送（`APN1-USE2-AWS-Out-Bytes`）になり、インターネット向けの無料枠対象外として課金される（実測で `$0.05` 発生）。
+* バケットを作り直した際は、`01_load_bronze_data.py` の `url` を `us-east-2` を含む新しい URL に更新する。
 
 ---
 
@@ -70,18 +79,26 @@ AWS/Databricks環境をベースに、インフラのコード化（IaC）から
 ```text
 │
 ├── 📁 notebooks/                   # 【データパイプライン層】
-│   ├── 01_generate_bronze_data.py    # ① 疑似データの生成＆Bronze層へのインジェクション
+│   ├── 01_load_bronze_data.py        # ① 疑似データの生成＆Bronze層へのインジェクション
+│   ├── 02_0_cleanse_bronze_data      # ② Bronze ➔ Silver（クレンジング・構造化処理）
 │   ├── 02_transform_silver_data.sql  # ② Bronze ➔ Silver（クレンジング・型安全性の確保）
 │   └── 03_transform_gold_data.sql    # ③ Silver ➔ Gold（スター・スキーマモデリング）
 │
 ├── 📁 images/                      # README用ビジュアルアセット
 │   ├── dashboard_demo.gif
-│   └── dashboard_snapshot.png
+│   ├── dashboard_snapshot.png
+│   └── ec_sales_job_success.png
 │
-├── main.tf                        # カタログ配下の3つのスキーマ（層）を定義
-├── providers.tf                   # Terraformプロバイダの定義
-├── variables.tf                   # 環境名の変数定義
-└── README.md                      # 本文書
+├── 📁 infra
+│   ├── main.tf                        # カタログ配下の3つのスキーマ（層）を定義
+│   ├── providers.tf                   # Terraformプロバイダの定義
+│   └── variables.tf                   # 環境名の変数定義
+│
+├── 📁 tools
+│   └── create_local_csv.py            # S3に配置するサンプルデータ作成スクリプト
+│
+├── README.md                      # プロジェクト全体
+└── README_EC_SALES.md             # 本文書
 ```
 
 ---

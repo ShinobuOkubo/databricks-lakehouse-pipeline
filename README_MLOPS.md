@@ -25,5 +25,14 @@ Databricks Free Edition（サーバーレスコンピュート）上でそのま
 4. `03_1_train_fashion_multitask_ai.py`
 5. `04_0_evaluate_fashion_multitask_ai.py`
 
+## ✅ 実行結果（Lakeflow Jobs）
+![Databricks ジョブ成功結果](./images/mlops_job_success.png)
+
+## 🪣 コスト・リージョン設定メモ
+
+* **S3 リージョンは `us-east-2`（米国・オハイオ）に合わせる。**
+* 東京リージョン（`ap-northeast-1`）にバケットを作ると、オハイオ上で動く Databricks Free Edition との通信がリージョン間転送（`APN1-USE2-AWS-Out-Bytes`）になり、インターネット向けの無料枠対象外として課金される（実測で `$0.05` 発生）。
+* バケットを作り直した際は、`01_load_fashion_bronze.py` と `02_0_cleanse_fashion_image.py` の `ZIP_URL` を `us-east-2` を含む新しい URL に更新する。
+
 ## 📝 データ出典・ライセンス
 * Kaggle [Fashion Product Images (Small)](https://kaggle.com) (CC BY-SA 4.0) ※画像実データはGit管理対象外としています。
